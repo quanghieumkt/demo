@@ -6,21 +6,21 @@
 <meta name="description" content="Bản demo một file gồm homepage, trang chuyên mục Triệt lông và bài viết Diode Laser.">
 <title>Demo website Công nghệ thẩm mỹ — 3 giao diện trong 1 file</title>
 <style>
-:root{--ink:#1d1a22;--muted:#756f7b;--paper:#fbfaf8;--white:#fff;--line:#e5ded7;--violet:#6753d5;--deep:#261c52}
+:root{--ink:#1e293b;--muted:#64748b;--paper:#f8fafc;--white:#fff;--line:#dce3ed;--violet:#2563eb;--deep:#183b56}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{overflow:hidden;background:var(--paper);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
 .demo-shell{height:100%;display:grid;grid-template-rows:64px minmax(0,1fr)}
-.demo-toolbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 22px;background:rgba(251,250,248,.97);border-bottom:1px solid var(--line);box-shadow:0 8px 25px rgba(38,28,82,.07);backdrop-filter:blur(14px)}
+.demo-toolbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 22px;background:rgba(248,250,252,.97);border-bottom:1px solid var(--line);box-shadow:0 8px 25px rgba(24,59,86,.08);backdrop-filter:blur(14px)}
 .demo-brand{display:flex;align-items:center;gap:11px;min-width:0}
 .demo-mark{width:34px;height:34px;border-radius:12px;background:var(--deep);display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
 .demo-brand-copy{min-width:0;line-height:1.2}
 .demo-brand-copy strong{display:block;font-size:13px;white-space:nowrap}
 .demo-brand-copy span{display:block;margin-top:3px;color:var(--muted);font-size:10px;white-space:nowrap}
 .demo-tabs{display:flex;align-items:center;gap:7px;padding:5px;border:1px solid var(--line);border-radius:999px;background:#fff}
-.demo-tab{border:0;background:transparent;color:#625d68;min-height:37px;padding:0 16px;border-radius:999px;font:600 12px/1 inherit;cursor:pointer;white-space:nowrap;transition:.18s ease}
-.demo-tab:hover{background:#f2eefc;color:var(--deep)}
-.demo-tab.active{background:var(--deep);color:#fff;box-shadow:0 7px 18px rgba(38,28,82,.2)}
+.demo-tab{border:0;background:transparent;color:#5f6f83;min-height:37px;padding:0 16px;border-radius:999px;font:600 12px/1 inherit;cursor:pointer;white-space:nowrap;transition:.18s ease}
+.demo-tab:hover{background:#eaf1ff;color:var(--deep)}
+.demo-tab.active{background:linear-gradient(135deg,var(--deep),var(--violet));color:#fff;box-shadow:0 7px 18px rgba(37,99,235,.24)}
 .demo-status{min-width:150px;text-align:right;color:var(--muted);font-size:10.5px}
 .demo-frame{display:block;width:100%;height:100%;border:0;background:#fff}
 .loading{position:absolute;inset:64px 0 0;display:grid;place-items:center;background:var(--paper);z-index:4;color:var(--muted);font-size:13px;transition:.2s ease}
@@ -65,6 +65,33 @@ const loading = document.getElementById('loading');
 const status = document.getElementById('demoStatus');
 const tabs = Array.from(document.querySelectorAll('.demo-tab'));
 let currentPage = '';
+
+function applyTechPalette(html) {
+  const colorMap = {
+    '#1d1a22':'#1e293b', '#6e6873':'#64748b', '#fbfaf8':'#f8fafc',
+    '#f4f0eb':'#f1f5f9', '#e6e0da':'#e2e8f0', '#d8d0c8':'#cbd5e1',
+    '#6753d5':'#2563eb', '#3c2e8f':'#1d4ed8', '#261c52':'#183b56',
+    '#eeeafd':'#eaf1ff', '#ddd5fb':'#d7e4ff', '#dcd4f8':'#dce7ff',
+    '#f3f0fa':'#f2f6ff', '#f2eefc':'#edf3ff', '#f4f1ff':'#eff4ff',
+    '#ece8fa':'#e3ecff', '#ded5f8':'#d2e0ff', '#342a79':'#1e40af',
+    '#28234f':'#233b5d', '#6d6884':'#64748b', '#625b7a':'#5b6b82',
+    '#77709b':'#64789a', '#6d5bd0':'#3b82f6', '#302466':'#1e3a8a',
+    '#9f90dc':'#93b4f4', '#dfd8f7':'#dde7fb', '#f3f0fc':'#f0f4fc',
+    '#f7f5fb':'#f4f7fb', '#f7f4fc':'#f2f6fc', '#e5dfeb':'#dfe6f0',
+    '#e2dced':'#dbe4ef', '#e1dbea':'#d9e3ef', '#f3f0f9':'#eef3f9',
+    '#504967':'#53657f', '#77717e':'#6b788b', '#aaa2b3':'#94a3b8',
+    '#17131d':'#172f4a', '#d9d3de':'#dce5ef', '#dcd6ff':'#d9e6ff',
+    '#8b78e5':'#5b8def', '#e4def8':'#e1e9f8', '#d6cff1':'#d8e3f7'
+  };
+  Object.entries(colorMap).forEach(([from,to]) => { html = html.replaceAll(from, to); });
+  return html
+    .replaceAll('rgba(103,83,213', 'rgba(37,99,235')
+    .replaceAll('rgba(58,44,108', 'rgba(24,59,86')
+    .replaceAll('rgba(43,33,79', 'rgba(30,58,95')
+    .replaceAll('rgba(60,46,143', 'rgba(29,78,216')
+    .replaceAll('rgba(38,28,82', 'rgba(24,59,86')
+    .replaceAll('rgba(221,213,251', 'rgba(207,222,255');
+}
 
 function decodePage(base64, page) {
   const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
@@ -205,47 +232,47 @@ function decodePage(base64, page) {
     const guideSection = `<section aria-labelledby="concern-title" class="section concern-section">
 <div class="wrap concern-layout">
 <div class="concern-intro">
-<span class="eyebrow">Cẩm nang thiết bị</span>
-<h2 class="section-title" id="concern-title">Kiến thức cần biết về máy làm đẹp</h2>
-<p>Tìm hiểu công nghệ, cách lựa chọn, vận hành và bảo dưỡng thiết bị để sử dụng máy làm đẹp hiệu quả, an toàn và tối ưu chi phí.</p>
+<span class="eyebrow">Tin tức &amp; xu hướng</span>
+<h2 class="section-title" id="concern-title">Cập nhật nổi bật về máy làm đẹp</h2>
+<p>Cập nhật thông tin mới trong ngành thẩm mỹ, các công nghệ đang được quan tâm cùng những bài viết top-rated và bảng xếp hạng thiết bị nổi bật.</p>
 <div class="concern-note">
-<strong>Hiểu máy trước khi đầu tư.</strong>
-<p>Trang bị kiến thức nền giúp bạn đánh giá thiết bị rõ ràng hơn, hạn chế mua theo quảng cáo và chủ động trong quá trình vận hành.</p>
+<strong>Theo dõi chuyển động mới của thị trường.</strong>
+<p>Nội dung được cập nhật theo thời điểm, giúp bạn nhanh chóng nắm bắt thiết bị, công nghệ và chủ đề đang được quan tâm.</p>
 </div>
 </div>
 <div class="concern-list">
-<a class="concern-card concern-card--primary" href="#">
+<a class="concern-card concern-card--primary" href="/tin-tuc/">
 <span class="concern-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><circle cx="12" cy="12" r="7"></circle><path d="M12 7v5l3 2"></path></svg></span>
-<span class="concern-copy"><span class="concern-kicker">Kiến thức nền tảng</span><h3>Công nghệ làm đẹp</h3><p>Hiểu nguyên lý của laser, IPL, RF, HIFU và những công nghệ phổ biến trên thiết bị thẩm mỹ.</p><span class="concern-machines"><span>Laser</span><span>RF</span><span>HIFU</span></span></span>
+<span class="concern-copy"><span class="concern-kicker">Mới cập nhật</span><h3>Tin công nghệ thẩm mỹ mới nhất</h3><p>Theo dõi các thiết bị vừa ra mắt, công nghệ mới và những thay đổi đáng chú ý trong ngành làm đẹp.</p><span class="concern-machines"><span>Tin mới</span><span>Ra mắt</span><span>Cập nhật</span></span></span>
 <svg class="concern-arrow" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
-<a class="concern-card concern-card--primary" href="#">
+<a class="concern-card concern-card--primary" href="/tin-tuc/">
 <span class="concern-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><path d="M5 7h14v11H5z"></path><path d="M8 7V5h8v2M9 12h6"></path></svg></span>
-<span class="concern-copy"><span class="concern-kicker">Trước khi đầu tư</span><h3>Kinh nghiệm chọn mua máy</h3><p>Các tiêu chí cần kiểm tra về công nghệ, cấu hình, nguồn gốc, bảo hành và đơn vị cung cấp.</p><span class="concern-machines"><span>Tiêu chí</span><span>Checklist</span><span>Bảo hành</span></span></span>
+<span class="concern-copy"><span class="concern-kicker">Top-rated</span><h3>Máy làm đẹp được đánh giá cao</h3><p>Tổng hợp những thiết bị nổi bật dựa trên công nghệ, mức độ quan tâm và đánh giá từ thị trường.</p><span class="concern-machines"><span>Top máy</span><span>Đánh giá</span><span>Nổi bật</span></span></span>
 <svg class="concern-arrow" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
-<a class="concern-card" href="#">
+<a class="concern-card" href="/tin-tuc/">
 <span class="concern-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><path d="M6 4h12v16H6z"></path><path d="M9 8h6M9 12h6M9 16h4"></path></svg></span>
-<span class="concern-copy"><span class="concern-kicker">Vận hành đúng cách</span><h3>Hướng dẫn sử dụng</h3><p>Làm quen với quy trình chuẩn bị, thiết lập thông số và các lưu ý cơ bản khi sử dụng thiết bị.</p><span class="concern-machines"><span>Quy trình</span><span>Thông số</span><span>An toàn</span></span></span>
+<span class="concern-copy"><span class="concern-kicker">Bảng xếp hạng</span><h3>Top thiết bị theo từng nhu cầu</h3><p>Khám phá các danh sách nổi bật theo nhóm triệt lông, trẻ hóa, chăm sóc da và điều trị sắc tố.</p><span class="concern-machines"><span>Top 5</span><span>Top 10</span><span>Theo nhu cầu</span></span></span>
 <svg class="concern-arrow" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
-<a class="concern-card" href="#">
+<a class="concern-card" href="/tin-tuc/">
 <span class="concern-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><path d="M14 6l4 4-8 8H6v-4z"></path><path d="M13 7l4 4M5 20h14"></path></svg></span>
-<span class="concern-copy"><span class="concern-kicker">Duy trì hiệu suất</span><h3>Vận hành và bảo dưỡng</h3><p>Cách vệ sinh, kiểm tra định kỳ và nhận biết những dấu hiệu thiết bị cần được bảo trì.</p><span class="concern-machines"><span>Vệ sinh</span><span>Bảo trì</span><span>Tuổi thọ</span></span></span>
+<span class="concern-copy"><span class="concern-kicker">Xu hướng thị trường</span><h3>Công nghệ đang được quan tâm</h3><p>Cập nhật các xu hướng laser, IPL, RF, HIFU và những hướng ứng dụng mới tại spa, thẩm mỹ viện.</p><span class="concern-machines"><span>Xu hướng</span><span>Laser</span><span>Thiết bị mới</span></span></span>
 <svg class="concern-arrow" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
-<a class="concern-card" href="#">
+<a class="concern-card" href="/tin-tuc/">
 <span class="concern-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><circle cx="12" cy="12" r="7"></circle><path d="M8 12h8M12 8v8"></path></svg></span>
-<span class="concern-copy"><span class="concern-kicker">Lập kế hoạch ngân sách</span><h3>Chi phí đầu tư thiết bị</h3><p>Tính tổng chi phí sở hữu gồm giá máy, vật tư, đào tạo, bảo trì và vận hành dài hạn.</p><span class="concern-machines"><span>Ngân sách</span><span>Vật tư</span><span>Vận hành</span></span></span>
+<span class="concern-copy"><span class="concern-kicker">Góc phân tích</span><h3>Nhận định từ chuyên gia</h3><p>Phân tích sâu về công nghệ, khả năng ứng dụng và những điểm cần lưu ý trước các thông tin quảng bá.</p><span class="concern-machines"><span>Phân tích</span><span>Chuyên gia</span><span>Góc nhìn</span></span></span>
 <svg class="concern-arrow" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
-<a class="concern-card" href="#">
+<a class="concern-card" href="/tin-tuc/">
 <span class="concern-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12"></path><path d="M8 20v-6h8v6M9 9h.01M15 9h.01"></path></svg></span>
-<span class="concern-copy"><span class="concern-kicker">Góc nhìn kinh doanh</span><h3>Kinh nghiệm mở spa</h3><p>Gợi ý lựa chọn thiết bị theo mô hình, quy mô dịch vụ và khả năng vận hành của spa.</p><span class="concern-machines"><span>Mô hình</span><span>Quy mô</span><span>Dịch vụ</span></span></span>
+<span class="concern-copy"><span class="concern-kicker">Sự kiện ngành</span><h3>Ra mắt và chuyển giao công nghệ</h3><p>Tin về triển lãm, hội thảo, lễ ra mắt thiết bị và các hoạt động chuyển giao công nghệ đáng chú ý.</p><span class="concern-machines"><span>Sự kiện</span><span>Hội thảo</span><span>Triển lãm</span></span></span>
 <svg class="concern-arrow" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
 </div>
-<div class="section-view-all"><a class="view-all-button" href="#">Xem tất cả kiến thức <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+<div class="section-view-all"><a class="view-all-button" href="/tin-tuc/">Xem tất cả tin tức <svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
 </div>
 </section>`;
     html = html.replace(
@@ -436,7 +463,7 @@ function decodePage(base64, page) {
   );
   // Remove the small overline labels above section headings on every demo page.
   html = html.replace(/<span\b[^>]*class="[^"]*\beyebrow\b[^"]*"[^>]*>[\s\S]*?<\/span>\s*/gi, '');
-  return html;
+  return applyTechPalette(html);
 }
 
 window.switchDemo = function(page, updateHash = true) {
