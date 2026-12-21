@@ -442,12 +442,12 @@ function decodePage(base64, page) {
   const menuItems = [
     {label:'Trang chủ', target:'home'},
     {label:'Máy làm đẹp', target:'category'},
-    {label:'Review & Đánh giá', target:'article'},
+    {label:'Review & Đánh giá', target:null},
     {label:'So sánh máy', target:null},
     {label:'Tin tức', target:null}
   ];
   const menuMarkup = menuItems.map(item => {
-    const active = item.target === page ? ' class="active"' : '';
+    const active = item.target === (page === 'article' ? 'category' : page) ? ' class="active"' : '';
     const action = item.target
       ? ` onclick="parent.switchDemo('${item.target}'); return false;"`
       : '';
@@ -463,13 +463,63 @@ function decodePage(base64, page) {
   );
   html = html.replace(
     /<div><h3>Chuyên mục<\/h3>[\s\S]*?<\/div>/,
-    `<div><h3>Chuyên mục</h3><a href="#" onclick="parent.switchDemo('category'); return false;">Máy làm đẹp</a><a href="#" onclick="parent.switchDemo('article'); return false;">Review &amp; Đánh giá</a><a href="#">So sánh máy</a><a href="#">Tin tức</a></div>`
+    `<div><h3>Chuyên mục</h3><a href="#" onclick="parent.switchDemo('category'); return false;">Máy làm đẹp</a><a href="#">Review &amp; Đánh giá</a><a href="#">So sánh máy</a><a href="#">Tin tức</a></div>`
   );
   // Remove the small overline labels above section headings on every demo page.
   html = html.replace(/<span\b[^>]*class="[^"]*\beyebrow\b[^"]*"[^>]*>[\s\S]*?<\/span>\s*/gi, '');
   // Remove the short descriptive subtitles directly beneath section headings.
   html = html.replace(/<(p|div)\b[^>]*class="[^"]*\b(?:section-intro|section-desc)\b[^"]*"[^>]*>[\s\S]*?<\/\1>\s*/gi, '');
-  return applyTechPalette(html);
+  return newsPass(reviewPass(fixPass(applyTechPalette(html))));
+}
+
+function fixPass(html){
+  const blue=(r,g,b)=>{
+    const [R,G,B]=[r,g,b].map(v=>v/255), mx=Math.max(R,G,B), mn=Math.min(R,G,B), d=mx-mn, l=(mx+mn)/2;
+    if(!d) return null;
+    const sat=d/(1-Math.abs(2*l-1));
+    let h=mx===R?((G-B)/d+6)%6:mx===G?(B-R)/d+2:(R-G)/d+4; h*=60;
+    if(sat<.12 || !(h>=170&&h<=320)) return null;
+    if(sat>.5&&l>.3&&l<.65) return [4,82,168];
+    const a=sat*Math.min(l,1-l), f=n=>{const k=(n+211/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))));};
+    return [f(0),f(8),f(4)];
+  };
+  html=html.replace(/#([0-9a-f]{6})\b/gi,(m,x)=>{const c=blue(...[0,2,4].map(i=>parseInt(x.slice(i,i+2),16)));return c?'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''):m;});
+  html=html.replace(/(rgba?\()\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g,(m,p,r,g,b)=>{const c=blue(+r,+g,+b);return c?p+c.join(','):m;});
+  const min=n=>Math.max(12,parseFloat(n))+'px';
+  html=html.replace(/(font-size\s*:\s*)([\d.]+)px/g,(m,p,n)=>p+min(n));
+  html=html.replace(/(\bfont\s*:[^;{}"]*?\s)([\d.]+)px/g,(m,p,n)=>p+min(n));
+  return html.replace('</head>','<style>.tech-map .wavelength{top:250px}@media(max-width:760px){.tech-map .wavelength{top:220px}}</style></head>');
+}
+
+function reviewPass(html){
+  const U='https://congnghethammy.com/', I=U+'wp-content/uploads/2026/11/';
+  const a=(slug,cls,inner)=>`<a class="${cls}" href="${U}${slug}/" target="_blank" rel="noopener">${inner}</a>`;
+  const items=[
+    ['may-hifu','may-hifu','HIFU · 30/11/2026','Máy HIFU là gì? Nguyên lý, công dụng, giá và cách chọn máy nâng cơ phù hợp'],
+    ['laser-timewalker','laser-timewalker','Laser · 27/11/2026','TimeWalker – Hệ thống laser thẩm mỹ toàn năng'],
+    ['hifu-la-gi','may-hifu','HIFU · 02/11/2026','Công nghệ HIFU là gì? Tác dụng, ưu nhược điểm và lưu ý'],
+    ['laser-co2-fractional-la-gi','may-fractional-co2-laser','Laser CO₂ · 02/11/2026','Laser CO2 Fractional là gì? Nguyên lý, công dụng và lưu ý an toàn']];
+  const main=a('ultherapy-prime','rv-main',`<img src="${I}ultherapy-prime.jpg" alt="Ultherapy Prime"><div><small>Bài đáng chú ý · 17/11/2026</small><h3>Ultherapy Prime là gì? Tìm hiểu công nghệ nâng cơ thế hệ mới</h3><p>Tiếp cận công nghệ qua cơ chế hoạt động, ứng dụng và những điểm cần tìm hiểu trước khi đánh giá.</p></div>`);
+  const list=items.map(x=>a(x[0],'rv-item',`<img src="${I}${x[1]}.jpg" alt=""><div><small>${x[2]}</small><h3>${x[3]}</h3></div>`)).join('');
+  const css=`<style>.rv-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px}.rv-main,.rv-item{background:#fff;border:1px solid #dbe4ef;border-radius:16px;overflow:hidden}.rv-main{display:flex;flex-direction:column}.rv-main img{width:100%;flex:1;min-height:260px;object-fit:cover;background:#eaf1fb}.rv-main div{padding:22px 24px}.rv-main h3{font-size:24px;margin:8px 0}.rv-main p{margin:0;color:#64748b;font-size:14px}.rv-list{display:grid;grid-auto-rows:1fr;gap:12px}.rv-item{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center;padding:12px}.rv-item img{width:132px;height:92px;object-fit:cover;border-radius:10px;background:#eaf1fb}.rv-item h3{font-size:16px;line-height:1.35;margin:6px 0 0}.rv-grid small{color:#0452a8;font-weight:700;font-size:12px}.rv-grid a:hover{border-color:#0452a8}@media(max-width:860px){.rv-grid{grid-template-columns:1fr}.rv-main img{flex:none;height:210px;min-height:0}.rv-item{grid-template-columns:96px 1fr;gap:12px}.rv-item img{width:96px;height:80px}.rv-item h3{font-size:14px}.rv-main h3{font-size:20px}}</style>`;
+  return html.replace(/<div class="review-library-layout">[\s\S]*?(?=<\/section>)/,()=>css+`<div class="rv-grid">${main}<div class="rv-list">${list}</div></div>`);
+}
+
+function newsPass(html){
+  const U='https://congnghethammy.com/', I=U+'wp-content/uploads/2026/11/';
+  const a=(slug,cls,inner)=>`<a class="${cls}" href="${U}${slug}/" target="_blank" rel="noopener">${inner}</a>`;
+  const top=[
+    ['tay-not-ruoi-bang-cong-nghe-laser-co2','may-fractional-co2-laser','18/12/2026 · Công nghệ laser','Tẩy nốt ruồi bằng công nghệ Laser CO2 có hết không?'],
+    ['laser-pico','laser-pico','14/12/2026 · Công nghệ laser','Laser Pico là gì? Nguyên lý, ứng dụng và ưu nhược điểm']
+  ].map(x=>a(x[0],'nw-big',`<img src="${I}${x[1]}.jpg" alt=""><div><small>${x[2]}</small><h3>${x[3]}</h3></div>`)).join('');
+  const bottom=[
+    ['cham-soc-da-sau-khi-ban-laser-co2-fractional','21/12/2026','Cách chăm sóc da sau khi bắn Laser CO2 Fractional'],
+    ['laser-co2-fractional-bao-lau-lam-1-lan','21/12/2026','Laser CO2 Fractional bao lâu làm 1 lần? Khoảng cách an toàn'],
+    ['tri-seo-ro-bang-cong-nghe-fractional-co2-laser','14/12/2026','Điều trị sẹo rỗ bằng Fractional CO2 Laser có hết không?'],
+    ['hifu-1-lan-bao-nhieu-shot','01/12/2026','Bắn HIFU 1 lần bao nhiêu shot là đủ?']
+  ].map(x=>a(x[0],'nw-small',`<small>${x[1]}</small><h3>${x[2]}</h3><span>Đọc bài →</span>`)).join('');
+  const css=`<style>.nw-top{display:grid;grid-template-columns:1fr 1fr;gap:20px}.nw-big{position:relative;display:flex;align-items:flex-end;min-height:320px;border-radius:16px;overflow:hidden;background:#0d2440;color:#fff}.nw-big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.nw-big div{position:relative;width:100%;padding:70px 24px 22px;background:linear-gradient(transparent,rgba(8,28,54,.94) 55%)}.nw-big h3{color:#fff;font-size:22px;margin:6px 0 0}.nw-big small{font-size:12px;font-weight:700}.nw-bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}.nw-small{display:flex;flex-direction:column;padding:18px;background:#fff;border:1px solid #dbe4ef;border-top:3px solid #0452a8;border-radius:12px}.nw-small small{color:#64748b;font-size:12px}.nw-small h3{font-size:16px;line-height:1.4;margin:8px 0 14px}.nw-small span{margin-top:auto;color:#0452a8;font-size:12px;font-weight:700}@media(max-width:860px){.nw-top{grid-template-columns:1fr}.nw-big{min-height:230px}.nw-big h3{font-size:18px}.nw-bottom{grid-template-columns:1fr;gap:10px}}</style>`;
+  return html.replace(/<div class="news-showcase-grid">[\s\S]*?(?=<\/section>)/,()=>css+`<div class="nw-top">${top}</div><div class="nw-bottom">${bottom}</div>`);
 }
 
 window.switchDemo = function(page, updateHash = true) {
