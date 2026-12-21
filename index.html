@@ -467,6 +467,8 @@ function decodePage(base64, page) {
   );
   // Remove the small overline labels above section headings on every demo page.
   html = html.replace(/<span\b[^>]*class="[^"]*\beyebrow\b[^"]*"[^>]*>[\s\S]*?<\/span>\s*/gi, '');
+  // Remove the short descriptive subtitles directly beneath section headings.
+  html = html.replace(/<(p|div)\b[^>]*class="[^"]*\b(?:section-intro|section-desc)\b[^"]*"[^>]*>[\s\S]*?<\/\1>\s*/gi, '');
   return applyTechPalette(html);
 }
 
