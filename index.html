@@ -469,7 +469,7 @@ function decodePage(base64, page) {
   html = html.replace(/<span\b[^>]*class="[^"]*\beyebrow\b[^"]*"[^>]*>[\s\S]*?<\/span>\s*/gi, '');
   // Remove the short descriptive subtitles directly beneath section headings.
   html = html.replace(/<(p|div)\b[^>]*class="[^"]*\b(?:section-intro|section-desc)\b[^"]*"[^>]*>[\s\S]*?<\/\1>\s*/gi, '');
-  return newsPass(reviewPass(fixPass(applyTechPalette(html))));
+  return pressPass(newsPass(reviewPass(fixPass(applyTechPalette(html)))),page);
 }
 
 function fixPass(html){
@@ -520,6 +520,43 @@ function newsPass(html){
   ].map(x=>a(x[0],'nw-small',`<small>${x[1]}</small><h3>${x[2]}</h3><span>Đọc bài →</span>`)).join('');
   const css=`<style>.nw-top{display:grid;grid-template-columns:1fr 1fr;gap:20px}.nw-big{position:relative;display:flex;align-items:flex-end;min-height:320px;border-radius:16px;overflow:hidden;background:#0d2440;color:#fff}.nw-big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.nw-big div{position:relative;width:100%;padding:70px 24px 22px;background:linear-gradient(transparent,rgba(8,28,54,.94) 55%)}.nw-big h3{color:#fff;font-size:22px;margin:6px 0 0}.nw-big small{font-size:12px;font-weight:700}.nw-bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}.nw-small{display:flex;flex-direction:column;padding:18px;background:#fff;border:1px solid #dbe4ef;border-top:3px solid #0452a8;border-radius:12px}.nw-small small{color:#64748b;font-size:12px}.nw-small h3{font-size:16px;line-height:1.4;margin:8px 0 14px}.nw-small span{margin-top:auto;color:#0452a8;font-size:12px;font-weight:700}@media(max-width:860px){.nw-top{grid-template-columns:1fr}.nw-big{min-height:230px}.nw-big h3{font-size:18px}.nw-bottom{grid-template-columns:1fr;gap:10px}}</style>`;
   return html.replace(/<div class="news-showcase-grid">[\s\S]*?(?=<\/section>)/,()=>css+`<div class="nw-top">${top}</div><div class="nw-bottom">${bottom}</div>`);
+}
+
+function pressPass(html,page){
+  const U='https://congnghethammy.com/', I=U+'wp-content/uploads/2026/11/';
+  const a=(s,c,x)=>`<a class="${c}" href="${U}${s?s+'/':''}" target="_blank" rel="noopener">${x}</a>`;
+  const img=n=>`<img src="${I}${n}.jpg" alt="">`;
+  const head=(t,s)=>`<div class="bc-head"><h2>${t}</h2>${a(s,'bc-more','Xem tất cả →')}</div>`;
+  const line=x=>a(x[0],'bc-line',`<small>${x[1]}</small><h3>${x[2]}</h3>`);
+  const latest=[['cham-soc-da-sau-khi-ban-laser-co2-fractional','21/12','Cách chăm sóc da sau khi bắn Laser CO2 Fractional'],['laser-co2-fractional-bao-lau-lam-1-lan','21/12','Laser CO2 Fractional bao lâu làm 1 lần? Khoảng cách an toàn'],['tri-seo-ro-bang-cong-nghe-fractional-co2-laser','14/12','Điều trị sẹo rỗ bằng Fractional CO2 Laser có hết không?'],['gia-tiem-teoxane-redensity-1','12/12','Giá tiêm Teoxane Redensity 1 bao nhiêu một liệu trình?']].map(line).join('');
+  const side=[['laser-pico','laser-pico','14/12','Laser Pico là gì? Nguyên lý, ứng dụng và ưu nhược điểm'],['hifu-1-lan-bao-nhieu-shot','may-hifu','01/12','Bắn HIFU 1 lần bao nhiêu shot là đủ?']].map(x=>a(x[0],'bc-side',`${img(x[1])}<small>${x[2]}</small><h3>${x[3]}</h3>`)).join('');
+  const reviews=[['laser-timewalker','27/11','TimeWalker – Hệ thống laser thẩm mỹ toàn năng'],['may-fractional-co2-laser','26/11','Máy Fractional CO2 Laser: cơ chế, ứng dụng, ưu nhược điểm'],['ultherapy-prime','17/11','Ultherapy Prime là gì? Công nghệ nâng cơ thế hệ mới'],['hifu-la-gi','02/11','Công nghệ HIFU là gì? Tác dụng, ưu nhược điểm và lưu ý'],['laser-co2-fractional-la-gi','02/11','Laser CO2 Fractional là gì? Công dụng và lưu ý an toàn']].map(line).join('');
+  const cmp=[['cfu-va-hifu','CFU','HIFU','Hai dòng máy nâng cơ, trẻ hóa được nhiều người quan tâm.'],['laser-pico-va-laser-co2','Laser Pico','Laser CO2','Cùng xử lý vấn đề về da nhưng khác cơ chế tác động.'],['ultherapy-va-hifu','Ultherapy','HIFU','Đối chiếu khả năng nâng cơ và cải thiện độ săn chắc.'],['thermage-va-ultherapy','Thermage','Ultherapy','Hai hướng tiếp cận khi da mất dần độ săn chắc.']].map(x=>a(x[0],'bc-cmp',`<div class="bc-vs"><h3>${x[1]}</h3><b>VS</b><h3>${x[2]}</h3></div><p>${x[3]}</p><span>Đọc bài so sánh →</span>`)).join('');
+  const main=`<div class="bc-hero"><img src="https://congnghethammy.com/wp-content/uploads/2026/08/banner-trang-chu.webp" alt=""><div class="wrap"><div class="bc-hero-copy"><h1>Công Nghệ Thẩm Mỹ – Chia sẻ thông tin <em>thiết bị làm đẹp</em> hiện đại</h1><p>Tra cứu tên máy, công nghệ nền, nhóm ứng dụng và những điểm cần hỏi tại spa. Nội dung dễ hiểu, không bán thiết bị hay dịch vụ.</p><a href="https://congnghethammy.com/?s=" target="_blank" rel="noopener">Tra cứu →</a></div></div></div>
+  <div class="bc wrap"><div hidden><button id="f"></button><button id="q"></button><button id="kq"></button></div>
+  <div class="bc-front"><div class="bc-latest"><h2 class="bc-label">Gợi ý cho bạn</h2>${latest}</div>${a('tay-not-ruoi-bang-cong-nghe-laser-co2','bc-lead',`${img('may-fractional-co2-laser')}<small>Tiêu điểm · 18/12/2026</small><h3>Tẩy nốt ruồi bằng công nghệ Laser CO2 có hết không?</h3><p>Tìm hiểu phương pháp, khả năng đáp ứng và những lưu ý cần biết trước khi thực hiện.</p>`)}<div>${side}</div></div>
+  ${head('Review &amp; Đánh giá','review-danh-gia')}<div class="bc-review">${a('may-hifu','bc-lead',`${img('may-hifu')}<small>30/11/2026</small><h3>Máy HIFU là gì? Nguyên lý, công dụng, giá và cách chọn máy phù hợp</h3>`)}<div class="bc-cols">${reviews}</div></div>
+  ${head('So sánh máy','so-sanh-may')}<div class="bc-four">${cmp}</div>
+  <div class="bc-head"><h2>Tin tức</h2>${a('tin-tuc','bc-more','Xem tất cả →')}</div><div class="bc-news">${['Thiết bị mới ra mắt: những điểm cần đọc kỹ','Cách kiểm tra nguồn gốc thiết bị tại spa','Nhóm công nghệ được tìm hiểu nhiều cuối năm'].map(t=>`<a href="#" onclick="return false"><span class="bc-ph"></span><small>Bài mẫu</small><h3>${t}</h3></a>`).join('')}</div></div>`;
+  const style=`<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet"><style>
+  body{background:#fff!important}h1,h2,h3:not(.spa-guide *),.section-title:not(.spa-guide *){font-family:"Noto Serif",Georgia,serif!important;letter-spacing:-.01em!important}
+  .header{border-bottom:3px double #0d2440!important;box-shadow:none!important}
+  main :is(div,article,a,button,input):not(.spa-guide, .spa-guide *){border-radius:0!important;box-shadow:none!important}
+  .bc-hero{position:relative;min-height:400px;display:flex;align-items:center;background:#0d2440;overflow:hidden}.bc-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bc-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,29,56,.92),rgba(9,29,56,.6) 45%,transparent 75%)}.bc-hero .wrap{position:relative;z-index:1}.bc-hero-copy{max-width:560px;padding:40px 0;color:#fff}.bc-hero h1{font-size:36px;line-height:1.25;color:#fff;margin:0 0 14px}.bc-hero h1 em{font-style:normal;color:#8fc0ff}.bc-hero p{margin:0 0 20px}.bc-hero-copy a{display:inline-block;background:#0452a8;color:#fff;padding:11px 22px;font-weight:700}
+  .bc{padding-bottom:48px;color:#132238}.bc a{display:block;color:inherit}.bc a:hover h3{color:#0452a8;text-decoration:underline}
+  .bc-strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #132238;font-size:12px}
+  .bc-front{display:grid;grid-template-columns:1fr 2fr 1fr;padding:24px 0}.bc-front>*{padding:0 22px;border-left:1px solid #d5dbe4}.bc-front>:first-child{border:0;padding-left:0}.bc-front>:last-child{padding-right:0}
+  .bc img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#e8eef6}.bc small{color:#0452a8;font-size:12px;font-weight:700;text-transform:uppercase}
+  .bc h3{margin:6px 0 0;font-size:17px;line-height:1.4}.bc .bc-lead h3{font-size:30px;line-height:1.25;margin:8px 0 10px}.bc p{margin:0;color:#526174}
+  .bc-line{padding:14px 0;border-bottom:1px solid #d5dbe4}.bc-side{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #d5dbe4}
+  .bc .bc-label,.bc-head{border-top:3px solid #0d2440}.bc .bc-label{font-size:18px;padding-top:8px;margin:0}
+  .bc-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0 18px;margin-top:20px}.bc-head h2{font-size:24px;margin:0}.bc .bc-more{font-size:12px;white-space:nowrap}
+  .bc-review{display:grid;grid-template-columns:1fr 1.5fr;gap:32px;padding-bottom:20px}.bc .bc-review .bc-lead h3{font-size:22px}.bc-cols{columns:2;column-gap:28px;column-rule:1px solid #d5dbe4}.bc-cols .bc-line{break-inside:avoid;padding-top:0;margin-bottom:14px}
+  .bc-news{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;border-bottom:1px solid #d5dbe4;padding-bottom:22px}.bc-ph{display:block;aspect-ratio:16/9;background:#e8eef6;margin-bottom:8px}.bc-four{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:22px;border-bottom:1px solid #d5dbe4}.bc-cmp{border:1px solid #d5dbe4;padding:20px;text-align:center}.bc-cmp:hover{border-color:#0452a8}.bc-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}.bc .bc-vs h3{margin:0;padding:18px 8px;background:#eef4fc;font-size:20px}.bc-vs b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#0452a8;color:#fff;font-size:12px}.bc-cmp p{margin:14px 0 8px;font-size:14px}.bc-cmp span{font-size:12px;font-weight:700;color:#0452a8}\n  .bc-index{display:flex;flex-wrap:wrap;gap:10px 24px;padding:18px 0;font-size:14px}
+  @media(max-width:860px){.bc-hero{min-height:360px}.bc-hero:after{background:rgba(9,29,56,.78)}.bc-hero h1{font-size:26px}.bc-news{grid-template-columns:1fr}.bc-front,.bc-review{grid-template-columns:1fr}.bc-front>*{padding:0;border:0}.bc-front>.bc-lead{order:-1;margin-bottom:22px}.bc .bc-lead h3{font-size:23px}.bc-cols{columns:1}.bc-four{grid-template-columns:1fr}.bc-cmp{padding:14px}.bc .bc-vs h3{font-size:16px}}
+  </style>`;
+  if(page==='home') html=html.replace(/(<main[^>]*>)[\s\S]*?(?=<section[^>]*class="section spa-guide")/,(m,o)=>o+main);
+  return html.replace('</head>',()=>style+'</head>');
 }
 
 window.switchDemo = function(page, updateHash = true) {
